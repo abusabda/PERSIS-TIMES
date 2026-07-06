@@ -1,3 +1,6 @@
+## 1.0.43
+- perbaikan kode durasi gerhana Matahari
+
 ## 1.0.42
 - perbaikan kode dhhm
 

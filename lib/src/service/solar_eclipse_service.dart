@@ -701,7 +701,8 @@ class SolarEclipseService {
     }
 
     aaU1 = tU1 + ppU1 - deltaT / 3600.0;
-    jdSolarU1 = jde2.floorToDouble() + 0.5 + ((t0 + aaU1) / 24.0);
+    //jdSolarU1 = jde2.floorToDouble() + 0.5 + ((t0 + aaU1) / 24.0);
+    jdSolarU1 = (jde2 + 0.5).floorToDouble() - 0.5 + ((t0 + aaU1) / 24.0);
 
     // =======================
     // Hisab Kontak U4
