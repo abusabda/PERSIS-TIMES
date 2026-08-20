@@ -161,95 +161,276 @@ class JulianDay {
     return jce / 10.0;
   }
 
-  // Konversi CJDN ke Kalender Hijriah
-  dynamic cjdnKH(
-    int cjdn, {
-    int hCalE = 2, //pilihan epoch
-    int hCalL = 2, //pilihan leap year correction
-    String optResult = " ",
-  }) {
-    double dltD = (hCalE == 1) ? 1948439.0 : 1948440.0;
+  // // Konversi CJDN ke Kalender Hijriah
+  // dynamic cjdnKH(
+  //   int cjdn, {
+  //   int hCalE = 2, //pilihan epoch
+  //   int hCalL = 2, //pilihan leap year correction
+  //   String optResult = " ",
+  // }) {
+  //   double dltD = (hCalE == 1) ? 1948439.0 : 1948440.0;
 
-    double lyCor;
+  //   double lyCor;
+  //   switch (hCalL) {
+  //     case 1:
+  //       lyCor = 15.0;
+  //       break;
+  //     case 2:
+  //       lyCor = 14.0;
+  //       break;
+  //     case 3:
+  //       lyCor = 11.0;
+  //       break;
+  //     case 4:
+  //       lyCor = 9.0;
+  //       break;
+  //     default:
+  //       lyCor = 14.0;
+  //   }
+
+  //   double hCalDN = cjdn - dltD;
+  //   int x2 = ((30.0 * hCalDN + 29.0 - lyCor) / 10631).floor();
+  //   double r2 = mf.mod(30 * hCalDN + 29 - lyCor, 10631.0);
+  //   int x1 = ((11 * (r2 / 30).floor() + 5) / 325).floor();
+  //   double r1 = mf.mod(11 * (r2 / 30).floor() + 5, 325.0);
+
+  //   int hCalD = (r1 / 11).floor() + 1;
+  //   int hCalM = x1 + 1;
+  //   int hCalY = x2 + 1;
+
+  //   List<String> namaBulanHijriah = [
+  //     "Al-Muharram",
+  //     "Shafar",
+  //     "Rabiul Awwal",
+  //     "Rabiul Akhir",
+  //     "Jumadal Ula",
+  //     "Jumadal Akhirah",
+  //     "Rajab",
+  //     "Syaban",
+  //     "Ramadhan",
+  //     "Syawal",
+  //     "Zulqadah",
+  //     "Zulhijjah",
+  //   ];
+  //   List<String> namaHari = [
+  //     "Senin",
+  //     "Selasa",
+  //     "Rabu",
+  //     "Kamis",
+  //     "Jum'at",
+  //     "Sabtu",
+  //     "Ahad",
+  //   ];
+  //   List<String> namaPasaran = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+
+  //   String nmBlnH = namaBulanHijriah[hCalM - 1];
+  //   String nmHrH = namaHari[cjdn % 7];
+  //   String nmPsH = namaPasaran[cjdn % 5];
+
+  //   switch (optResult.replaceAll(" ", "").toUpperCase()) {
+  //     case "TGLH":
+  //     case "TGL":
+  //       return hCalD;
+  //     case "BLNH":
+  //     case "BLN":
+  //       return hCalM;
+  //     case "THNH":
+  //     case "THN":
+  //       return hCalY;
+  //     case "NMBLNH":
+  //     case "BULAN":
+  //       return nmBlnH;
+  //     case "NMHRH":
+  //     case "HARI":
+  //     case "HR":
+  //       return nmHrH;
+  //     case "NMPSM":
+  //     case "PASARAN":
+  //     case "PS":
+  //       return nmPsH;
+  //     default:
+  //       return "$nmHrH, $hCalD, $nmBlnH, $hCalY";
+  //   }
+  // }
+
+  static const List<String> _nmHrHDt = [
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Ahad',
+  ];
+  static const List<String> _nmPsHDt = [
+    'Legi',
+    'Pahing',
+    'Pon',
+    'Wage',
+    'Kliwon',
+  ];
+
+  static const List<String> _nmBlnHDt = [
+    'Al-Muharram',
+    'Shafar',
+    'Rabiul Awwal',
+    'Rabiul Akhir',
+    'Jumadal Ula',
+    'Jumadal Akhirah',
+    'Rajab',
+    'Syaban',
+    'Ramadhan',
+    'Syawal',
+    'Zulqadah',
+    'Zulhijjah',
+  ];
+
+  /// Mengembalikan konstanta epoch (dltD) sesuai pilihan [hCalE].
+  /// 1 -> 1 Al-Muharram 1 H = Kamis Kliwon, 15 Juli 622 M
+  /// 2 (default/selain 1) -> 1 Al-Muharram 1 H = Jum'at Legi, 16 Juli 622 M
+
+  double _epoch(int hCalE) => hCalE == 1 ? 1948439.0 : 1948440.0;
+
+  /// Mengembalikan konstanta koreksi tahun kabisat (LYCor) sesuai [hCalL].
+  double _leapYearCorrection(int hCalL) {
     switch (hCalL) {
       case 1:
-        lyCor = 15.0;
-        break;
+        return 15.0; // 2,5,7,10,13,15,18,21,24,26,29
       case 2:
-        lyCor = 14.0;
-        break;
+        return 14.0; // 2,5,7,10,13,16,18,21,24,26,29
       case 3:
-        lyCor = 11.0;
-        break;
+        return 11.0; // 2,5,8,10,13,16,19,21,24,27,29
       case 4:
-        lyCor = 9.0;
-        break;
+        return 9.0; // 2,5,8,11,13,16,19,21,24,27,30
       default:
-        lyCor = 14.0;
+        return 14.0;
     }
+  }
 
-    double hCalDN = cjdn - dltD;
-    int x2 = ((30.0 * hCalDN + 29.0 - lyCor) / 10631).floor();
-    double r2 = mf.mod(30 * hCalDN + 29 - lyCor, 10631.0);
-    int x1 = ((11 * (r2 / 30).floor() + 5) / 325).floor();
-    double r1 = mf.mod(11 * (r2 / 30).floor() + 5, 325.0);
+  /// JDKH : Julian Day ke Kalender Hijriah
+  dynamic jdkh(
+    double jd,
+    double timeZone,
+    int hCalE,
+    int hCalL, [
+    String optResult = '',
+  ]) {
+    // Konversi JD -> Chronological Julian Day (CJD) & Day Number (CJDN)
+    final double cjd = jd + 0.5 + (timeZone / 24);
+    final double cjdn = cjd.floorToDouble();
 
-    int hCalD = (r1 / 11).floor() + 1;
-    int hCalM = x1 + 1;
-    int hCalY = x2 + 1;
+    final double dltD = _epoch(hCalE);
+    final double lyCor = _leapYearCorrection(hCalL);
 
-    List<String> namaBulanHijriah = [
-      "Al-Muharram",
-      "Shafar",
-      "Rabiul Awwal",
-      "Rabiul Akhir",
-      "Jumadal Ula",
-      "Jumadal Akhirah",
-      "Rajab",
-      "Syaban",
-      "Ramadhan",
-      "Syawal",
-      "Zulqadah",
-      "Zulhijjah",
-    ];
-    List<String> namaHari = [
-      "Senin",
-      "Selasa",
-      "Rabu",
-      "Kamis",
-      "Jum'at",
-      "Sabtu",
-      "Ahad",
-    ];
-    List<String> namaPasaran = ["Legi", "Pahing", "Pon", "Wage", "Kliwon"];
+    final double hCalDN = cjdn - dltD;
+    final double x2 = ((30 * hCalDN + 29 - lyCor) / 10631).floorToDouble();
+    final double r2 = mf.mod(30 * hCalDN + 29 - lyCor, 10631.0);
+    final double x1 = ((11 * (r2 / 30).floorToDouble() + 5) / 325)
+        .floorToDouble();
+    final double r1 = mf.mod(11 * (r2 / 30).floorToDouble() + 5, 325.0);
 
-    String nmBlnH = namaBulanHijriah[hCalM - 1];
-    String nmHrH = namaHari[cjdn % 7];
-    String nmPsH = namaPasaran[cjdn % 5];
+    final int hCalD = (r1 / 11).floor() + 1;
+    final int hCalM = x1.toInt() + 1;
+    final int hCalY = x2.toInt() + 1;
 
-    switch (optResult.replaceAll(" ", "").toUpperCase()) {
-      case "TGLH":
-      case "TGL":
-        return hCalD;
-      case "BLNH":
-      case "BLN":
-        return hCalM;
-      case "THNH":
-      case "THN":
-        return hCalY;
-      case "NMBLNH":
-      case "BULAN":
-        return nmBlnH;
-      case "NMHRH":
-      case "HARI":
-      case "HR":
+    // Nama hari (berdasarkan kalender Miladi)
+    final int noHrH = mf.mod(cjdn, 7).toInt();
+    final String nmHrH = _nmHrHDt[noHrH];
+
+    // Nama bulan Hijriah
+    final String nmBlnH = _nmBlnHDt[hCalM - 1];
+
+    final String opt = optResult.replaceAll(' ', '').toUpperCase();
+    switch (opt) {
+      case '':
+        return '$nmHrH, $hCalD $nmBlnH $hCalY';
+      case 'NHRH':
+      case 'HRH':
         return nmHrH;
-      case "NMPSM":
-      case "PASARAN":
-      case "PS":
+      case 'TGLH':
+      case 'TGL':
+        return hCalD;
+      case 'BLNH':
+      case 'BLN':
+        return hCalM;
+      case 'NMBLNH':
+        return nmBlnH;
+      case 'THNH':
+      case 'THN':
+        return hCalY;
+      default:
+        return '$nmHrH, $hCalD $nmBlnH $hCalY';
+    }
+  }
+
+  /// KHCJDN : Kalender Hijriah ke Chronological Julian Day Number
+  int khcjdn(int hCalD, int hCalM, int hCalY, int hCalE, int hCalL) {
+    final double dltD = _epoch(hCalE);
+    final double lyCor = _leapYearCorrection(hCalL);
+
+    final double hCalDN =
+        ((10631 * hCalY - 10631 + lyCor) / 30).floorToDouble() +
+        ((325 * hCalM - 320) / 11).floorToDouble() +
+        (hCalD - 1);
+
+    final double cjdn = hCalDN + dltD;
+
+    return cjdn.toInt();
+  }
+
+  /// CJDNKH : Chronological Julian Day Number ke Kalender Hijriah
+  dynamic cjdnkh(
+    int cjdn, {
+    int hCalE = 2,
+    int hCalL = 2,
+    String optResult = ' ',
+  }) {
+    final double dltD = _epoch(hCalE);
+    final double lyCor = _leapYearCorrection(hCalL);
+
+    final double hCalDN = cjdn - dltD;
+    final double x2 = ((30.0 * hCalDN + 29.0 - lyCor) / 10631).floorToDouble();
+    final double r2 = mf.mod(30 * hCalDN + 29 - lyCor, 10631);
+    final double x1 = ((11 * (r2 / 30).floorToDouble() + 5) / 325)
+        .floorToDouble();
+    final double r1 = mf.mod(11 * (r2 / 30).floorToDouble() + 5, 325);
+
+    final int hCalD = (r1 / 11).floor() + 1;
+    final int hCalM = x1.toInt() + 1;
+    final int hCalY = x2.toInt() + 1;
+
+    final String nmBlnH = _nmBlnHDt[hCalM - 1];
+
+    final int noHrH = cjdn - 7 * (cjdn / 7).floor();
+    final int noPsH = cjdn - 5 * (cjdn / 5).floor();
+
+    final String nmHrH = _nmHrHDt[noHrH];
+    final String nmPsH = _nmPsHDt[noPsH];
+
+    final String opt = optResult.replaceAll(' ', '').toUpperCase();
+    switch (opt) {
+      case 'TGLH':
+      case 'TGL':
+        return hCalD;
+      case 'BLNH':
+      case 'BLN':
+        return hCalM;
+      case 'THNH':
+      case 'THN':
+        return hCalY;
+      case 'NMBLNH':
+      case 'BULAN':
+        return nmBlnH;
+      case 'NMHRH':
+      case 'HARI':
+      case 'HR':
+        return nmHrH;
+      case 'NMPSM':
+      case 'PASARAN':
+      case 'PS':
         return nmPsH;
       default:
-        return "$nmHrH, $hCalD, $nmBlnH, $hCalY";
+        return '$nmHrH, $hCalD, $nmBlnH, $hCalY';
     }
   }
 }

@@ -346,7 +346,7 @@ class CalendarService {
 
     final thnH = int.parse(
       julDay
-          .cjdnKH(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
+          .cjdnkh(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
           .toString(),
     );
 
@@ -403,7 +403,7 @@ class CalendarService {
 
     final thnH = int.parse(
       julDay
-          .cjdnKH(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
+          .cjdnkh(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
           .toString(),
     );
 
@@ -456,7 +456,7 @@ class CalendarService {
 
     final thnH = int.parse(
       julDay
-          .cjdnKH(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
+          .cjdnkh(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
           .toString(),
     );
 
@@ -509,7 +509,7 @@ class CalendarService {
 
     final thnH = int.parse(
       julDay
-          .cjdnKH(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
+          .cjdnkh(_jdToCJDN(jd), hCalE: 2, hCalL: 2, optResult: "THNH")
           .toString(),
     );
 

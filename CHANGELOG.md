@@ -1,3 +1,6 @@
+## 1.0.44
+- penambahan method JDKH, KHCJDN, CJDNKH
+
 ## 1.0.43
 - perbaikan kode durasi gerhana Matahari
 
