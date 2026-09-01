@@ -1409,6 +1409,212 @@ class MoonCalculator {
     }
   }
 
+  double moonPhasesModifiedJD(double jd, int moonPhaseKind) {
+    // Perhitungan nilai k (nomor fase bulan sejak Januari 2000)
+    // k = 0 adalah nomor fase bulan baru pada 6 Januari 2000
+    double k = mf.floor((jd - 2451548) / 29.530589);
+
+    double kII;
+    switch (moonPhaseKind) {
+      case 1:
+        kII = 0.0;
+        break;
+      case 2:
+        kII = 0.25;
+        break;
+      case 3:
+        kII = 0.5;
+        break;
+      case 4:
+        kII = 0.75;
+        break;
+      default:
+        kII = 0.0;
+    }
+
+    k = mf.floor(k) + kII;
+
+    final t = k / 1236.85;
+    final t2 = t * t;
+    final t3 = t2 * t;
+    final t4 = t3 * t;
+
+    final jdeMMP =
+        2451550.09766 +
+        29.530588861 * k +
+        0.00015437 * t2 -
+        0.00000015 * t3 +
+        0.00000000073 * t4;
+
+    final e = 1 - 0.002516 * t - 0.0000074 * t2;
+
+    var m = 2.5534 + 29.1053567 * k - 0.0000014 * t2 - 0.00000011 * t3;
+    m = mf.rad(mf.mod(m, 360));
+
+    var mp =
+        201.5643 +
+        385.81693528 * k +
+        0.0107582 * t2 +
+        0.00001238 * t3 -
+        0.000000058 * t4;
+    mp = mf.rad(mf.mod(mp, 360));
+
+    var f =
+        160.7108 +
+        390.67050284 * k -
+        0.0016118 * t2 -
+        0.00000227 * t3 +
+        0.000000011 * t4;
+    f = mf.rad(mf.mod(f, 360));
+
+    var om = 124.7746 - 1.56375588 * k + 0.0020672 * t2 + 0.00000215 * t3;
+    om = mf.rad(mf.mod(om, 360));
+
+    final a1 = mf.rad(mf.mod(299.77 + 0.107408 * k - 0.009173 * t * t, 360));
+    final a2 = mf.rad(mf.mod(251.88 + 0.016321 * k, 360));
+    final a3 = mf.rad(mf.mod(251.83 + 26.651886 * k, 360));
+    final a4 = mf.rad(mf.mod(349.42 + 36.412478 * k, 360));
+    final a5 = mf.rad(mf.mod(84.66 + 18.206239 * k, 360));
+    final a6 = mf.rad(mf.mod(141.74 + 53.303771 * k, 360));
+    final a7 = mf.rad(mf.mod(207.14 + 2.453732 * k, 360));
+    final a8 = mf.rad(mf.mod(154.84 + 7.30686 * k, 360));
+    final a9 = mf.rad(mf.mod(34.52 + 27.261239 * k, 360));
+    final a10 = mf.rad(mf.mod(207.19 + 0.121824 * k, 360));
+    final a11 = mf.rad(mf.mod(291.34 + 1.844379 * k, 360));
+    final a12 = mf.rad(mf.mod(161.72 + 24.198154 * k, 360));
+    final a13 = mf.rad(mf.mod(239.56 + 25.513099 * k, 360));
+    final a14 = mf.rad(mf.mod(331.55 + 3.592518 * k, 360));
+
+    double jdeCorr1;
+    switch (moonPhaseKind) {
+      case 1:
+        jdeCorr1 =
+            -0.4072 * sin(mp) +
+            0.17241 * e * sin(m) +
+            0.01608 * sin(2 * mp) +
+            0.01039 * sin(2 * f) +
+            0.00739 * e * sin(mp - m) -
+            0.00514 * e * sin(mp + m) +
+            0.00208 * e * e * sin(2 * m) -
+            0.00111 * sin(mp - 2 * f) -
+            0.00057 * sin(mp + 2 * f) +
+            0.00056 * e * sin(2 * mp + m) -
+            0.00042 * sin(3 * mp) +
+            0.00042 * e * sin(m + 2 * f) +
+            0.00038 * e * sin(m - 2 * f) -
+            0.00024 * e * sin(2 * mp - m) -
+            0.00017 * sin(om) -
+            0.00007 * sin(mp + 2 * m) +
+            0.00004 * sin(2 * mp - 2 * f) +
+            0.00004 * sin(3 * m) +
+            0.00003 * sin(mp + m - 2 * f) +
+            0.00003 * sin(2 * mp + 2 * f) -
+            0.00003 * sin(mp + m + 2 * f) +
+            0.00003 * sin(mp - m + 2 * f) -
+            0.00002 * sin(mp - m - 2 * f) -
+            0.00002 * sin(3 * mp + m) +
+            0.00002 * sin(4 * mp);
+        break;
+
+      case 3:
+        jdeCorr1 =
+            -0.40614 * sin(mp) +
+            0.17302 * e * sin(m) +
+            0.01614 * sin(2 * mp) +
+            0.01043 * sin(2 * f) +
+            0.00734 * e * sin(mp - m) -
+            0.00514 * e * sin(mp + m) +
+            0.00209 * e * e * sin(2 * m) -
+            0.00111 * sin(mp - 2 * f) -
+            0.00057 * sin(mp + 2 * f) +
+            0.00056 * e * sin(2 * mp + m) -
+            0.00042 * sin(3 * mp) +
+            0.00042 * e * sin(m + 2 * f) +
+            0.00038 * e * sin(m - 2 * f) -
+            0.00024 * e * sin(2 * mp - m) -
+            0.00017 * sin(om) -
+            0.00007 * sin(mp + 2 * m) +
+            0.00004 * sin(2 * mp - 2 * f) +
+            0.00004 * sin(3 * m) +
+            0.00003 * sin(mp + m - 2 * f) +
+            0.00003 * sin(2 * mp + 2 * f) -
+            0.00003 * sin(mp + m + 2 * f) +
+            0.00003 * sin(mp - m + 2 * f) -
+            0.00002 * sin(mp - m - 2 * f) -
+            0.00002 * sin(3 * mp + m) +
+            0.00002 * sin(4 * mp);
+        break;
+
+      case 2:
+      case 4:
+        jdeCorr1 =
+            -0.62801 * sin(mp) +
+            0.17172 * e * sin(m) -
+            0.01183 * e * sin(mp + m) +
+            0.00862 * sin(2 * mp) +
+            0.00804 * sin(2 * f) +
+            0.00454 * e * sin(mp - m) +
+            0.00204 * e * e * sin(2 * m) -
+            0.0018 * sin(mp - 2 * f) -
+            0.0007 * sin(mp + 2 * f) -
+            0.0004 * sin(3 * mp) -
+            0.00034 * e * sin(2 * mp - m) +
+            0.00032 * e * sin(m + 2 * f) +
+            0.00032 * e * sin(m - 2 * f) -
+            0.00028 * e * e * sin(mp + 2 * m) +
+            0.00027 * e * sin(2 * mp + m) -
+            0.00017 * sin(om) -
+            0.00005 * sin(mp - m - 2 * f) +
+            0.00004 * sin(2.0 * mp + 2 * f) -
+            0.00004 * sin(mp + m + 2 * f) +
+            0.00004 * sin(mp - 2 * m) +
+            0.00003 * sin(mp + m - 2 * f) +
+            0.00003 * sin(3 * m) +
+            0.00002 * sin(2 * mp - 2 * f) +
+            0.00002 * sin(mp - m + 2 * f) -
+            0.00002 * sin(3 * mp + m);
+        break;
+
+      default:
+        jdeCorr1 = 0.0;
+    }
+
+    // Koreksi tambahan untuk Kuartal (First/Last Quarter)
+    if (moonPhaseKind == 2 || moonPhaseKind == 4) {
+      final w =
+          0.00306 -
+          0.00038 * e * cos(m) +
+          0.00026 * cos(mp) -
+          0.00002 * cos(mp - m) +
+          0.00002 * cos(mp + m) +
+          0.00002 * cos(2 * f);
+      if (moonPhaseKind == 2) {
+        jdeCorr1 += w;
+      } else if (moonPhaseKind == 4) {
+        jdeCorr1 -= w;
+      }
+    }
+
+    final jdeCorr2 =
+        0.000325 * sin(a1) +
+        0.000165 * sin(a2) +
+        0.000164 * sin(a3) +
+        0.000126 * sin(a4) +
+        0.00011 * sin(a5) +
+        0.000062 * sin(a6) +
+        0.00006 * sin(a7) +
+        0.000056 * sin(a8) +
+        0.000047 * sin(a9) +
+        0.000042 * sin(a10) +
+        0.00004 * sin(a11) +
+        0.000037 * sin(a12) +
+        0.000035 * sin(a13) +
+        0.000023 * sin(a14);
+
+    final result = jdeMMP + jdeCorr1 + jdeCorr2;
+    return result;
+  }
+
   double geocentricConjunction(
     int hijriMonth,
     int hijriYear,

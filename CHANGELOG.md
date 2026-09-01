@@ -1,3 +1,5 @@
+## 1.0.45
+- penambahan method phase bulan dengan input JD
 ## 1.0.44
 - penambahan method JDKH, KHCJDN, CJDNKH
 
