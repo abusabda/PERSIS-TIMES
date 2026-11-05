@@ -4,14 +4,25 @@ class PrayerMethod {
   final double hmIsya;
   final bool isCustom;
 
+  /// Jika tidak null, Isya = Magrib + menit ini (hmIsya diabaikan).
+  final int? isyaMenitSetelahMagrib;
+
+  /// Jika tidak null, dipakai menggantikan nilai di atas saat bulan Ramadan.
+  final int? isyaMenitSetelahMagribRamadan;
+
   const PrayerMethod._(
     this.name,
     this.hmSubuh,
     this.hmIsya, {
     this.isCustom = false,
+    this.isyaMenitSetelahMagrib,
+    this.isyaMenitSetelahMagribRamadan,
   });
 
-  // 🔹 Predefined Methods (sesuai request Anda)
+  /// True bila Isya dihitung dari interval setelah Magrib, bukan dari sudut.
+  bool get isyaBerbasisInterval => isyaMenitSetelahMagrib != null;
+
+  // 🔹 Predefined Methods
   static const persatuanIslam = PrayerMethod._('Persatuan Islam', -20.0, -18.0);
   static const kemenagRI = PrayerMethod._('Kemenag RI', -20.0, -18.0);
   static const nahdlatulUlama = PrayerMethod._('Nahdlatul Ulama', -20.0, -18.0);
@@ -35,6 +46,15 @@ class PrayerMethod {
     'University of Islamic Science, Karachi',
     -18.0,
     -18.0,
+  );
+
+  // 🔹 BARU: Ummul Qura (Subuh -18.5°, Isya 90 menit / 120 menit Ramadan)
+  static const ummulQura = PrayerMethod._(
+    'Ummul Qura',
+    -18.5,
+    -18.0, // pengisi saja, tidak dipakai karena Isya berbasis interval
+    isyaMenitSetelahMagrib: 90,
+    isyaMenitSetelahMagribRamadan: 120,
   );
 
   // 🔹 Custom Method Factory
@@ -61,5 +81,6 @@ class PrayerMethod {
     islamicSocietyNorthAmerica,
     muslimWorldLeague,
     universityIslamicScienceKarachi,
+    ummulQura, // BARU
   ];
 }

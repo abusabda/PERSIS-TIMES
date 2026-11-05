@@ -1,3 +1,6 @@
+## 1.0.46
+- penambahan kriteria waktu salat ummul qura
+
 ## 1.0.45
 - penambahan method phase bulan dengan input JD
 ## 1.0.44

@@ -4,6 +4,7 @@ import '../core/astronomy/julian_day.dart';
 import '../model/salat/salat_status.dart';
 import '../model/salat/salat_value.dart';
 import '../model/salat/salat_daily_result.dart';
+import 'calendar_service.dart';
 
 class SalatService {
   final JulianDay _jd = JulianDay();
@@ -25,6 +26,10 @@ class SalatService {
     int? ihtyMagrib,
     int? ihtyIsya,
     int? ihtyNisfu,
+
+    /// null = deteksi otomatis dari tanggal (hanya dipakai untuk metode
+    /// yang Isya-nya berbasis interval setelah Magrib, mis. Ummul Qura).
+    bool? isRamadan,
   }) {
     final ws = WaktuSalat();
 
@@ -59,10 +64,38 @@ class SalatService {
       ws.magrib(tglM, blnM, thnM, gLon, gLat, elev, tmZn),
       ihtyMagrib ?? 0,
     );
-    final isya = applyIhtiyath(
-      ws.isya(tglM, blnM, thnM, gLon, gLat, tmZn, prayerMethod.hmIsya),
-      ihtyIsya ?? 0,
-    );
+
+    // ISYA
+    // - Metode berbasis sudut: dihitung dari ketinggian Matahari (hmIsya).
+    // - Metode berbasis interval (Ummul Qura): Magrib + 90 menit,
+    //   atau + 120 menit pada bulan Ramadan.
+    SalatValue isya;
+    if (prayerMethod.isyaBerbasisInterval) {
+      // Magrib mentah (sebelum ihtiyath), supaya tepat 90/120 menit.
+      final magribRaw = ws.magrib(tglM, blnM, thnM, gLon, gLat, elev, tmZn);
+      if (!magribRaw.isNormal) {
+        isya = magribRaw;
+      } else {
+        final ramadan = isRamadan ?? _isRamadanMalam(tglM, blnM, thnM);
+        final menit = ramadan
+            ? (prayerMethod.isyaMenitSetelahMagribRamadan ??
+                  prayerMethod.isyaMenitSetelahMagrib!)
+            : prayerMethod.isyaMenitSetelahMagrib!;
+        isya = applyIhtiyath(
+          SalatValue(
+            time: magribRaw.time! + menit / 60.0,
+            status: SalatStatus.normal,
+          ),
+          ihtyIsya ?? 0,
+        );
+      }
+    } else {
+      isya = applyIhtiyath(
+        ws.isya(tglM, blnM, thnM, gLon, gLat, tmZn, prayerMethod.hmIsya),
+        ihtyIsya ?? 0,
+      );
+    }
+
     final nisfu = applyIhtiyath(
       ws.nisfuLail(
         tglM,
@@ -87,6 +120,25 @@ class SalatService {
       isya: isya,
       nisfuLail: nisfu,
     );
+  }
+
+  /// Apakah malam setelah Magrib pada tanggal Masehi ini sudah Ramadan?
+  /// Hari Hijriah dimulai saat Magrib, jadi Isya pada sore tanggal D
+  /// termasuk tanggal Hijriah D+1.
+  bool _isRamadanMalam(int tgl, int bln, int thn) {
+    try {
+      final besok = DateTime(thn, bln, tgl).add(const Duration(days: 1));
+      final raw = CalendarService().serviceKalenderHijriahMABIMS(
+        besok.day,
+        besok.month,
+        besok.year,
+      );
+      final parts = raw.split('|');
+      final teks = (parts.length > 1 ? parts[1] : raw).toLowerCase();
+      return teks.contains('ramad'); // Ramadan / Ramadhan
+    } catch (_) {
+      return false;
+    }
   }
 
   //SALAT TAHUNAN ATAU RANGE
@@ -122,6 +174,7 @@ class SalatService {
       final int bln = int.parse(_jd.jdkm(jd, tmZn, "BLN"));
       final int thn = int.parse(_jd.jdkm(jd, tmZn, "THN"));
 
+      // isRamadan tidak diisi: dideteksi otomatis per hari.
       final daily = waktuSalatHarian(
         tglM: tgl,
         blnM: bln,

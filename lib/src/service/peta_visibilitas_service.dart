@@ -168,12 +168,13 @@ class PetaVisibilitasService {
     final double moonLowerLimb = moonTopoAirlessCenter - sd;
 
     String saaoStatus;
-    if (moonLowerLimb > dalt2)
+    if (moonLowerLimb > dalt2) {
       saaoStatus = "Terlihat dengan mata telanjang";
-    else if (moonLowerLimb >= dalt1)
+    } else if (moonLowerLimb >= dalt1) {
       saaoStatus = "Mungkin terlihat dengan alat optik";
-    else
+    } else {
       saaoStatus = "Tidak terlihat";
+    }
 
     // ── Maunder ───────────────────────────────────────────────────
     final double maunderMin = 11 - (daz / 20) - (math.pow(daz, 2) / 100);
@@ -195,28 +196,30 @@ class PetaVisibilitasService {
 
     // ── Zona ──────────────────────────────────────────────────────
     String zonaOdeh;
-    if (qOdeh >= 5.65)
+    if (qOdeh >= 5.65) {
       zonaOdeh = "A (Mata telanjang)";
-    else if (qOdeh >= 2.00)
+    } else if (qOdeh >= 2.00) {
       zonaOdeh = "B (Alat optik, mungkin mata)";
-    else if (qOdeh >= -0.96)
+    } else if (qOdeh >= -0.96) {
       zonaOdeh = "C (Alat optik saja)";
-    else
+    } else {
       zonaOdeh = "D (Tidak terlihat)";
+    }
 
     String zonaYallop;
-    if (qYallop > 0.216)
+    if (qYallop > 0.216) {
       zonaYallop = "A (Mudah dilihat)";
-    else if (qYallop > -0.014)
+    } else if (qYallop > -0.014) {
       zonaYallop = "B (Cuaca cerah)";
-    else if (qYallop > -0.160)
+    } else if (qYallop > -0.160) {
       zonaYallop = "C (Perlu alat optik)";
-    else if (qYallop > -0.232)
+    } else if (qYallop > -0.232) {
       zonaYallop = "D (Perlu alat optik)";
-    else if (qYallop > -0.293)
+    } else if (qYallop > -0.293) {
       zonaYallop = "E (Tidak terlihat)";
-    else
+    } else {
       zonaYallop = "F (Di bawah limit Danjon)";
+    }
 
     return PetaVisibilitasHilalResult(
       geojdIjtimak: geojdIjtimak2,
