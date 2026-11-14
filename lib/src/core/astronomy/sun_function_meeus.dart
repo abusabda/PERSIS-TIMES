@@ -828,7 +828,7 @@ class SunCalculator {
     //Refraksi Upper,Center dan Lower
     double rhtu = atmosphericRefractionFromAirlessAltitude(htu, pres, temp);
     double rhtc = atmosphericRefractionFromAirlessAltitude(htc, pres, temp);
-    double rhtl = atmosphericRefractionFromAirlessAltitude(htc, pres, temp);
+    double rhtl = atmosphericRefractionFromAirlessAltitude(htl, pres, temp);
 
     //Apparent Altitude
     double htau = htu + rhtu;

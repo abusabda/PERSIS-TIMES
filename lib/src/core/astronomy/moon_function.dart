@@ -407,7 +407,7 @@ class MoonFunction {
     double n = termN(jd, deltaT, gLon, gLat, elev);
 
     double sP = mf.deg(
-      math.sin(
+      math.asin(
         math.cos(mf.rad(lmbdP)) *
             math.cos(mf.rad(betaP)) *
             math.sin(mf.rad(s)) /

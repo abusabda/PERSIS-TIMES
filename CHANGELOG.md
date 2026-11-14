@@ -1,3 +1,6 @@
+## 1.0.47
+- sedikit perbaikian di data Matahari dan Bulan karena salah ketik.
+
 ## 1.0.46
 - penambahan kriteria waktu salat ummul qura
 

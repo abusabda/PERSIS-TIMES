@@ -854,7 +854,7 @@ class MoonCalculator {
     double n = termN(jd, deltaT, gLon, gLat, elev);
 
     double sP = mf.deg(
-      sin(cos(mf.rad(lmbdP)) * cos(mf.rad(betaP)) * sin(mf.rad(s)) / n),
+      asin(cos(mf.rad(lmbdP)) * cos(mf.rad(betaP)) * sin(mf.rad(s)) / n),
     );
     return sP;
   }
