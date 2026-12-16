@@ -838,31 +838,31 @@ class SolarEclipseService {
     // Hisab Azimuth tiap kontak
     final double azmU1 = sn.sunTopocentricAzimuth(
       jdSolarU1,
-      0.0,
+      dt,
       gLon,
       gLat,
       elev,
     );
 
     final double? azmU2 = jdSolarU2 != null
-        ? sn.sunTopocentricAzimuth(jdSolarU2, 0.0, gLon, gLat, elev)
+        ? sn.sunTopocentricAzimuth(jdSolarU2, dt, gLon, gLat, elev)
         : null;
 
     final double azmMx = sn.sunTopocentricAzimuth(
       jdSolarMx,
-      0.0,
+      dt,
       gLon,
       gLat,
       elev,
     );
 
     final double? azmU3 = jdSolarU3 != null
-        ? sn.sunTopocentricAzimuth(jdSolarU3, 0.0, gLon, gLat, elev)
+        ? sn.sunTopocentricAzimuth(jdSolarU3, dt, gLon, gLat, elev)
         : null;
 
     final double azmU4 = sn.sunTopocentricAzimuth(
       jdSolarU4,
-      0.0,
+      dt,
       gLon,
       gLat,
       elev,
@@ -871,7 +871,7 @@ class SolarEclipseService {
     // Hisab Altitude tiap kontak
     final double altU1 = sn.sunTopocentricAltitude(
       jdSolarU1,
-      0.0,
+      dt,
       gLon,
       gLat,
       elev,
@@ -883,7 +883,7 @@ class SolarEclipseService {
     final double? altU2 = jdSolarU2 != null
         ? sn.sunTopocentricAltitude(
             jdSolarU2,
-            0.0,
+            dt,
             gLon,
             gLat,
             elev,
@@ -895,7 +895,7 @@ class SolarEclipseService {
 
     final double altMx = sn.sunTopocentricAltitude(
       jdSolarMx,
-      0.0,
+      dt,
       gLon,
       gLat,
       elev,
@@ -907,7 +907,7 @@ class SolarEclipseService {
     final double? altU3 = jdSolarU3 != null
         ? sn.sunTopocentricAltitude(
             jdSolarU3,
-            0.0,
+            dt,
             gLon,
             gLat,
             elev,
@@ -919,7 +919,7 @@ class SolarEclipseService {
 
     final double altU4 = sn.sunTopocentricAltitude(
       jdSolarU4,
-      0.0,
+      dt,
       gLon,
       gLat,
       elev,
@@ -938,7 +938,7 @@ class SolarEclipseService {
     double raM = mo.moonGeocentricRightAscension(jdSolarMx, dt);
     double dcM = mo.moonGeocentricDeclination(jdSolarMx, dt);
     double sdM = mo.moonGeocentricSemidiameter(jdSolarMx, dt);
-    double hpM = mo.moonEquatorialHorizontalParallax(jdSolarMx, 0);
+    double hpM = mo.moonEquatorialHorizontalParallax(jdSolarMx, dt);
 
     // Hitung deltaT dalam hari untuk konversi TD -> UT
     final deltaTDays = (bessel.deltaT ?? 0) / 86400.0;
@@ -1093,8 +1093,8 @@ class SolarEclipseService {
       tMx += tuMx;
     }
 
-    mXTD = mf.mod(t0 + tMx, 24.0);
-    mXUT = mf.mod(t0 + tMx - dt / 3600.0, 24.0);
+    mXTD = (t0 + tMx);
+    mXUT = (t0 + tMx - dt / 3600.0);
 
     // ==========================
     // Tipe, Jenis, Durasi Gerhana
@@ -1102,17 +1102,17 @@ class SolarEclipseService {
 
     final double l1Mx =
         l1[0] +
-        l1[1] * tuMx +
-        l1[2] * tuMx * tuMx +
-        l1[3] * tuMx * tuMx * tuMx +
-        l1[4] * tuMx * tuMx * tuMx * tuMx;
+        l1[1] * tMx +
+        l1[2] * tMx * tMx +
+        l1[3] * tMx * tMx * tMx +
+        l1[4] * tMx * tMx * tMx * tMx;
 
     final double l2Mx =
         l2[0] +
-        l2[1] * tuMx +
-        l2[2] * tuMx * tuMx +
-        l2[3] * tuMx * tuMx * tuMx +
-        l2[4] * tuMx * tuMx * tuMx * tuMx;
+        l2[1] * tMx +
+        l2[2] * tMx * tMx +
+        l2[3] * tMx * tMx * tMx +
+        l2[4] * tMx * tMx * tMx * tMx;
 
     String? jse;
 
@@ -1150,7 +1150,10 @@ class SolarEclipseService {
     final double ba = b / a;
     final double ab = a / b;
 
-    final double rho0 = SafeMath.sqrt(1 - e2 * math.cos(mf.rad(dMx)));
+    final double rho0 = SafeMath.sqrt(
+      1 - e2 * math.cos(mf.rad(dMx)) * math.cos(mf.rad(dMx)),
+    );
+
     final double d1Mx = mf.deg(
       math.atan(
         SafeMath.safeDiv(math.sin(mf.rad(dMx)), (math.cos(mf.rad(dMx)) * ba)),
@@ -1271,15 +1274,15 @@ class SolarEclipseService {
     //Data MATAHARI DAN BULAN SAAT PUNCAK GERHANA
     //(ra: raS / 15, dec: dcS, sd: sdS, hp: hpS),
 
-    final raS = sn.sunGeocentricRightAscension(jdSolarEclipseMxTD, dt);
-    final dcS = sn.sunGeocentricDeclination(jdSolarEclipseMxTD, dt);
-    final sdS = sn.sunGeocentricSemidiameter(jdSolarEclipseMxTD, dt);
-    final hpS = sn.sunEquatorialHorizontalParallax(jdSolarEclipseMxTD, dt);
+    final raS = sn.sunGeocentricRightAscension(jdSolarEclipseMxUT, dt);
+    final dcS = sn.sunGeocentricDeclination(jdSolarEclipseMxUT, dt);
+    final sdS = sn.sunGeocentricSemidiameter(jdSolarEclipseMxUT, dt);
+    final hpS = sn.sunEquatorialHorizontalParallax(jdSolarEclipseMxUT, dt);
 
-    final raM = mo.moonGeocentricRightAscension(jdSolarEclipseMxTD, dt);
-    final dcM = mo.moonGeocentricDeclination(jdSolarEclipseMxTD, dt);
-    final sdM = mo.moonGeocentricSemidiameter(jdSolarEclipseMxTD, dt);
-    final hpM = mo.moonEquatorialHorizontalParallax(jdSolarEclipseMxTD, dt);
+    final raM = mo.moonGeocentricRightAscension(jdSolarEclipseMxUT, dt);
+    final dcM = mo.moonGeocentricDeclination(jdSolarEclipseMxUT, dt);
+    final sdM = mo.moonGeocentricSemidiameter(jdSolarEclipseMxUT, dt);
+    final hpM = mo.moonEquatorialHorizontalParallax(jdSolarEclipseMxUT, dt);
 
     final bool central = msMx < 0.9972;
 
@@ -1426,8 +1429,8 @@ class SolarEclipseService {
         tP1 = tP1 + tuP1;
       }
 
-      double p1TD = mf.mod(t0 + tP1, 24.0);
-      double p1UT = mf.mod(p1TD - dt / 3600.0, 24.0);
+      double p1TD = t0 + tP1;
+      double p1UT = p1TD - dt / 3600.0;
 
       // Koordinat saat kontak P1
       double d1P1 = mf.deg(
@@ -1595,8 +1598,8 @@ class SolarEclipseService {
         tP4 = tP4 + tuP4;
       }
 
-      double p4TD = mf.mod(t0 + tP4, 24.0);
-      double p4UT = mf.mod(p4TD - dt / 3600.0, 24.0);
+      double p4TD = t0 + tP4;
+      double p4UT = p4TD - dt / 3600.0;
 
       // Koordinat saat kontak P4
 
@@ -1770,9 +1773,9 @@ class SolarEclipseService {
         tP2 = tP2 + tuP2;
       }
 
-      double p2TD = mf.mod(t0 + tP2, 24.0);
+      double p2TD = t0 + tP2;
 
-      double p2UT = mf.mod(p2TD - dt / 3600.0, 24.0);
+      double p2UT = p2TD - dt / 3600.0;
 
       // Koordinat saat kontak P2
 
@@ -1945,8 +1948,8 @@ class SolarEclipseService {
       // Waktu P3
       // ===============================
 
-      double p3TD = mf.mod(t0 + tP3, 24.0);
-      double p3UT = mf.mod(p3TD - dt / 3600.0, 24.0);
+      double p3TD = t0 + tP3;
+      double p3UT = p3TD - dt / 3600.0;
 
       // ===============================
       // Koordinat saat kontak P3
@@ -2127,8 +2130,8 @@ class SolarEclipseService {
       // Waktu U1
       // ===============================
 
-      double u1TD = mf.mod(t0 + tU1, 24.0);
-      double u1UT = mf.mod(u1TD - dt / 3600.0, 24.0);
+      double u1TD = t0 + tU1;
+      double u1UT = u1TD - dt / 3600.0;
 
       // ===============================
       // Koordinat saat kontak U1
@@ -2310,8 +2313,8 @@ class SolarEclipseService {
         tU2 = tU2 + tuU2;
       }
 
-      double u2TD = mf.mod(t0 + tU2, 24.0);
-      double u2UT = mf.mod(u2TD - dt / 3600.0, 24.0);
+      double u2TD = t0 + tU2;
+      double u2UT = u2TD - dt / 3600.0;
 
       // Koordinat saat kontak U2
 
@@ -2489,8 +2492,8 @@ class SolarEclipseService {
         tU3 = tU3 + tuU3;
       }
 
-      double u3TD = mf.mod(t0 + tU3, 24.0);
-      double u3UT = mf.mod(u3TD - dt / 3600.0, 24.0);
+      double u3TD = t0 + tU3;
+      double u3UT = u3TD - dt / 3600.0;
 
       // Koordinat saat kontak U3
 
@@ -2668,8 +2671,8 @@ class SolarEclipseService {
         tU4 = tU4 + tuU4;
       }
 
-      double u4TD = mf.mod(t0 + tU4, 24.0);
-      double u4UT = mf.mod(u4TD - dt / 3600.0, 24.0);
+      double u4TD = t0 + tU4;
+      double u4UT = u4TD - dt / 3600.0;
 
       // Koordinat saat kontak U4
 
@@ -2826,8 +2829,8 @@ class SolarEclipseService {
         tC1 = tC1 + tuC1;
       }
 
-      double c1TD = mf.mod(t0 + tC1, 24.0);
-      double c1UT = mf.mod(c1TD - dt / 3600.0, 24.0);
+      double c1TD = t0 + tC1;
+      double c1UT = c1TD - dt / 3600.0;
 
       // Koordinat saat kontak C1
 
@@ -2981,8 +2984,8 @@ class SolarEclipseService {
         tC2 = tC2 + tuC2;
       }
 
-      double c2TD = mf.mod(t0 + tC2, 24.0);
-      double c2UT = mf.mod(c2TD - dt / 3600.0, 24.0);
+      double c2TD = t0 + tC2;
+      double c2UT = c2TD - dt / 3600.0;
 
       // Koordinat saat kontak C2
 
@@ -3150,8 +3153,8 @@ class SolarEclipseService {
         tP1 = tP1 + tuP1;
       }
 
-      double p1TD = mf.mod(t0 + tP1, 24.0);
-      double p1UT = mf.mod(p1TD - dt / 3600.0, 24.0);
+      double p1TD = t0 + tP1;
+      double p1UT = p1TD - dt / 3600.0;
 
       // Koordinat saat kontak P1
       double d1P1 = mf.deg(
@@ -3319,8 +3322,8 @@ class SolarEclipseService {
         tP4 = tP4 + tuP4;
       }
 
-      double p4TD = mf.mod(t0 + tP4, 24.0);
-      double p4UT = mf.mod(p4TD - dt / 3600.0, 24.0);
+      double p4TD = t0 + tP4;
+      double p4UT = p4TD - dt / 3600.0;
 
       // Koordinat saat kontak P4
 

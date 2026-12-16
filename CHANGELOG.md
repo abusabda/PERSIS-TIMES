@@ -1,3 +1,9 @@
+## 1.0.49
+- Menambahkan lisensi MIT.
+- Memperbaiki perhitungan puncak gerhana Matahari global (ρ₀, l1, l2).
+- Memperbaiki penggunaan ΔT pada ephemeris, azimut, dan altitude.
+- Memperbaiki tanggal kontak yang melewati pergantian hari.
+
 ## 1.0.48
 - perbaikan kode Bessel gerhana dan penambahan pilihan Herald&Sinnot.
 
