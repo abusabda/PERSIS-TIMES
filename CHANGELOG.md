@@ -1,3 +1,6 @@
+## 1.0.48
+- perbaikan kode Bessel gerhana dan penambahan pilihan Herald&Sinnot.
+
 ## 1.0.47
 - sedikit perbaikian di data Matahari dan Bulan karena salah ketik.
 

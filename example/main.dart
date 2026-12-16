@@ -1,4 +1,5 @@
 import 'package:persis_times/persis_times.dart';
+import 'package:persis_times/src/core/astronomy/shadow_rule.dart';
 
 // import '../model/solar_eclipse/solar_eclipse_local_result.dart';
 // import '../model/solar_eclipse/solar_eclipse_global_result.dart';
@@ -1362,6 +1363,7 @@ void main() {
     pres: pres2,
     temp: temp2,
     tmZn: tmZn2,
+    rule: ShadowRule.heraldSinnott,
   );
 
   print("========================================");
@@ -1488,6 +1490,7 @@ void main() {
     temp: temp7,
     tmZn: tmZn7,
     timeScale: TimeScale.jdTD,
+    rule: ShadowRule.heraldSinnott,
   );
 
   for (final e in selRange2) {
@@ -1712,7 +1715,11 @@ void main() {
   // DATA GERHANA BULAN GLOBAL
   // ========================================
 
-  final resLEG = le.lunarEclipseGlobal(blnH: blnH5, thnH: thnH5);
+  final resLEG = le.lunarEclipseGlobal(
+    blnH: blnH5,
+    thnH: thnH5,
+    rule: ShadowRule.heraldSinnott,
+  );
 
   print("========================================");
   print("     DATA GERHANA BULAN GLOBAL");
@@ -1908,6 +1915,7 @@ void main() {
   final segRange2 = le.lunarEclipseGlobalRangeHijri(
     tahunAwalH: thnAwwalHijri3,
     tahunAkhirH: thnAkhirHijri3,
+    rule: ShadowRule.heraldSinnott,
   );
 
   for (final e in segRange2) {

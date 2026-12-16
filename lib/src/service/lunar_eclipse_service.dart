@@ -12,6 +12,7 @@ import '../model/lunar_eclipse/lunar_eclipse_local_result.dart';
 import '../model/lunar_eclipse/lunar_eclipse_global_range_result.dart';
 import '../model/lunar_eclipse/lunar_eclipse_local_range_result.dart';
 import '../model/helper_eclipse/helper_eclipse.dart';
+import '../core/astronomy/shadow_rule.dart';
 
 class LunarEclipseService {
   final julDay = JulianDay();
@@ -101,15 +102,22 @@ class LunarEclipseService {
         .toDouble();
 
     // -----Transformasi Equatorial ke Rektangular/Kartesius 3d: (x,y,z)-----
-    final aM2 = mf.mod(aRsM2 + 180, 360);
-    final aM1 = mf.mod(aRsM1 + 180, 360);
-    final a00 = mf.mod(aRs00 + 180, 360);
-    final aP1 = mf.mod(aRsP1 + 180, 360);
-    final aP2 = mf.mod(aRsP2 + 180, 360);
+    double aM2 = mf.mod(aRsM2 + 180, 360);
+    double aM1 = mf.mod(aRsM1 + 180, 360);
+    double a00 = mf.mod(aRs00 + 180, 360);
+    double aP1 = mf.mod(aRsP1 + 180, 360);
+    double aP2 = mf.mod(aRsP2 + 180, 360);
+
+    // normalisasi selisih (aRm - a) ke -180..+180
+    aM2 = aRmM2 - (mf.mod(aRmM2 - aM2 + 180, 360) - 180);
+    aM1 = aRmM1 - (mf.mod(aRmM1 - aM1 + 180, 360) - 180);
+    a00 = aRm00 - (mf.mod(aRm00 - a00 + 180, 360) - 180);
+    aP1 = aRmP1 - (mf.mod(aRmP1 - aP1 + 180, 360) - 180);
+    aP2 = aRmP2 - (mf.mod(aRmP2 - aP2 + 180, 360) - 180);
 
     final dM2 = -dsM2;
     final dM1 = -dsM1;
-    final d00 = -ds00;
+    final d00 = -ds00; //Sun decination
     final dP1 = -dsP1;
     final dP2 = -dsP2;
 
@@ -122,8 +130,13 @@ class LunarEclipseService {
     final eP1 = e(aRmP1, aP1, dP1);
     final eP2 = e(aRmP2, aP2, dP2);
 
-    double f1(double hpm, double hps, double ss) => 1.01 * hpm + hps + ss;
-    double f2(double hpm, double hps, double ss) => 1.01 * hpm + hps - ss;
+    const k = 1 + 1 / 85 - 1 / 594;
+
+    double f1(double hpm, double hps, double ss) => k * hpm + hps + ss;
+    double f2(double hpm, double hps, double ss) => k * hpm + hps - ss;
+
+    // double f1(double hpm, double hps, double ss) => 1.01 * hpm + hps + ss;
+    // double f2(double hpm, double hps, double ss) => 1.01 * hpm + hps - ss;
 
     final f1M2 = f1(hpmM2, hpsM2, ssM2);
     final f1M1 = f1(hpmM1, hpsM1, ssM1);
@@ -200,11 +213,11 @@ class LunarEclipseService {
       ],
 
       mu: [
-        mf.interp5(muM2, muM1, mu00, muP1, muP2, 0),
-        mf.interp5(muM2, muM1, mu00, muP1, muP2, 1),
-        mf.interp5(muM2, muM1, mu00, muP1, muP2, 2),
-        mf.interp5(muM2, muM1, mu00, muP1, muP2, 3),
-        mf.interp5(muM2, muM1, mu00, muP1, muP2, 4),
+        mf.interp5Angle(muM2, muM1, mu00, muP1, muP2, 0),
+        mf.interp5Angle(muM2, muM1, mu00, muP1, muP2, 1),
+        mf.interp5Angle(muM2, muM1, mu00, muP1, muP2, 2),
+        mf.interp5Angle(muM2, muM1, mu00, muP1, muP2, 3),
+        mf.interp5Angle(muM2, muM1, mu00, muP1, muP2, 4),
       ],
 
       hp: [
@@ -216,11 +229,11 @@ class LunarEclipseService {
       ],
 
       d: [
-        mf.interp5(dM2, dM1, d00, dP1, dP2, 0),
-        mf.interp5(dM2, dM1, d00, dP1, dP2, 1),
-        mf.interp5(dM2, dM1, d00, dP1, dP2, 2),
-        mf.interp5(dM2, dM1, d00, dP1, dP2, 3),
-        mf.interp5(dM2, dM1, d00, dP1, dP2, 4),
+        mf.rad(mf.interp5(dsM2, dsM1, ds00, dsP1, dsP2, 0)),
+        mf.rad(mf.interp5(dsM2, dsM1, ds00, dsP1, dsP2, 1)),
+        mf.rad(mf.interp5(dsM2, dsM1, ds00, dsP1, dsP2, 2)),
+        mf.rad(mf.interp5(dsM2, dsM1, ds00, dsP1, dsP2, 3)),
+        mf.rad(mf.interp5(dsM2, dsM1, ds00, dsP1, dsP2, 4)),
       ],
 
       dm: [
@@ -242,6 +255,7 @@ class LunarEclipseService {
     required double pres,
     required double temp,
     required double tmZn,
+    ShadowRule rule = ShadowRule.heraldSinnott,
   }) {
     final bessel = lBesselian(blnH, thnH);
     if (bessel == null || !bessel.isValid) return null;
@@ -303,54 +317,53 @@ class LunarEclipseService {
 
     final d = math.sqrt(xVal * xVal + yVal * yVal);
 
-    final l1 = f1 + sm;
-    final l2 = f2 + sm;
-    final l3 = f2 - sm;
+    final sh = shadowContacts(
+      rule: rule,
+      t: t,
+      x: x,
+      y: y,
+      f1c: f1c,
+      f2c: f2c,
+      smc: smc,
+      hpc: bessel.hp,
+      dc: bessel.d,
+    );
+
+    final l1 = sh.l1;
+    final l2 = sh.l2;
+    final l3 = sh.l3;
 
     final testP = l1 * l1 - d * d;
     if (testP <= 0) return null;
 
-    final testU = l2 * l2 - d * d;
-    final testT = l3 * l3 - d * d;
-
-    final hasUmbral = testU > 0;
-    final hasTotal = testT > 0;
-
-    final double? tm1 = testP > 0 ? math.sqrt(testP) / n : null;
-    final tm2 = hasUmbral ? math.sqrt(testU) / n : null;
-    final tm3 = hasTotal ? math.sqrt(testT) / n : null;
-
-    // =====================================
-    // KONVERSI JD
-    // =====================================
+    final hasUmbral = l2 * l2 - d * d > 0;
+    final hasTotal = l3 * l3 - d * d > 0;
 
     final jdBase = mf.floor(jdE2 + 0.5) - 0.5;
     final mx = jdBase + ((t0 + t) / 24) - dt / 86400;
 
+    final pa = sh.pAwal, pb = sh.pAkhir;
+    final ua = sh.uAwal, ub = sh.uAkhir;
+    final ta = sh.tAwal, tb = sh.tAkhir;
+
     double? p1, p4, u1, u2, u3, u4;
 
-    if (tm1 != null) {
-      p1 = jdBase + ((t0 + t - tm1) / 24) - dt / 86400;
-      p4 = jdBase + ((t0 + t + tm1) / 24) - dt / 86400;
+    if (pa != null && pb != null) {
+      p1 = jdBase + ((t0 + t - pa) / 24) - dt / 86400;
+      p4 = jdBase + ((t0 + t + pb) / 24) - dt / 86400;
+    }
+    if (ua != null && ub != null && hasUmbral) {
+      u1 = jdBase + ((t0 + t - ua) / 24) - dt / 86400;
+      u4 = jdBase + ((t0 + t + ub) / 24) - dt / 86400;
+    }
+    if (ta != null && tb != null && hasTotal) {
+      u2 = jdBase + ((t0 + t - ta) / 24) - dt / 86400;
+      u3 = jdBase + ((t0 + t + tb) / 24) - dt / 86400;
     }
 
-    if (tm2 != null) {
-      u1 = jdBase + ((t0 + t - tm2) / 24) - dt / 86400;
-      u4 = jdBase + ((t0 + t + tm2) / 24) - dt / 86400;
-    }
-
-    if (tm3 != null) {
-      u2 = jdBase + ((t0 + t - tm3) / 24) - dt / 86400;
-      u3 = jdBase + ((t0 + t + tm3) / 24) - dt / 86400;
-    }
-
-    // =====================================
-    // DURASI
-    // =====================================
-
-    final durP = tm1 != null ? 2 * tm1 : null;
-    final durU = tm2 != null ? 2 * tm2 : null;
-    final durT = tm3 != null ? 2 * tm3 : null;
+    final durP = (pa != null && pb != null) ? pa + pb : null;
+    final durU = (ua != null && ub != null && hasUmbral) ? ua + ub : null;
+    final durT = (ta != null && tb != null && hasTotal) ? ta + tb : null;
 
     // =====================================
     // MAGNITUDE
@@ -421,15 +434,15 @@ class LunarEclipseService {
     EclipseEphemerisBody? moonData;
 
     if (mx.isFinite) {
-      final raS = safe(sn.sunGeocentricRightAscension(mx, 0));
-      final dcS = safe(sn.sunGeocentricDeclination(mx, 0));
-      final sdS = safe(sn.sunGeocentricSemidiameter(mx, 0));
-      final hpS = safe(sn.sunEquatorialHorizontalParallax(mx, 0));
+      final raS = safe(sn.sunGeocentricRightAscension(mx, dt));
+      final dcS = safe(sn.sunGeocentricDeclination(mx, dt));
+      final sdS = safe(sn.sunGeocentricSemidiameter(mx, dt));
+      final hpS = safe(sn.sunEquatorialHorizontalParallax(mx, dt));
 
-      final raM = safe(mo.moonGeocentricRightAscension(mx, 0));
-      final dcM = safe(mo.moonGeocentricDeclination(mx, 0));
-      final sdM = safe(mo.moonGeocentricSemidiameter(mx, 0));
-      final hpM = safe(mo.moonEquatorialHorizontalParallax(mx, 0));
+      final raM = safe(mo.moonGeocentricRightAscension(mx, dt));
+      final dcM = safe(mo.moonGeocentricDeclination(mx, dt));
+      final sdM = safe(mo.moonGeocentricSemidiameter(mx, dt));
+      final hpM = safe(mo.moonEquatorialHorizontalParallax(mx, dt));
 
       sunData = EclipseEphemerisBody(
         ra: raS != null ? raS / 15.0 : null, // konversi ke jam
@@ -499,6 +512,7 @@ class LunarEclipseService {
   LunarEclipseGlobalResult? lunarEclipseGlobal({
     required int blnH,
     required int thnH,
+    ShadowRule rule = ShadowRule.heraldSinnott,
   }) {
     final bessel = lBesselian(blnH, thnH);
     if (bessel == null || !bessel.isValid) return null;
@@ -560,54 +574,53 @@ class LunarEclipseService {
 
     final d = math.sqrt(xVal * xVal + yVal * yVal);
 
-    final l1 = f1 + sm;
-    final l2 = f2 + sm;
-    final l3 = f2 - sm;
+    final sh = shadowContacts(
+      rule: rule,
+      t: t,
+      x: x,
+      y: y,
+      f1c: f1c,
+      f2c: f2c,
+      smc: smc,
+      hpc: bessel.hp,
+      dc: bessel.d,
+    );
+
+    final l1 = sh.l1;
+    final l2 = sh.l2;
+    final l3 = sh.l3;
 
     final testP = l1 * l1 - d * d;
     if (testP <= 0) return null;
 
-    final testU = l2 * l2 - d * d;
-    final testT = l3 * l3 - d * d;
-
-    final hasUmbral = testU > 0;
-    final hasTotal = testT > 0;
-
-    final double? tm1 = testP > 0 ? math.sqrt(testP) / n : null;
-    final tm2 = hasUmbral ? math.sqrt(testU) / n : null;
-    final tm3 = hasTotal ? math.sqrt(testT) / n : null;
-
-    // =====================================
-    // KONVERSI JD
-    // =====================================
+    final hasUmbral = l2 * l2 - d * d > 0;
+    final hasTotal = l3 * l3 - d * d > 0;
 
     final jdBase = mf.floor(jdE2 + 0.5) - 0.5;
     final mx = jdBase + ((t0 + t) / 24) - dt / 86400;
 
+    final pa = sh.pAwal, pb = sh.pAkhir;
+    final ua = sh.uAwal, ub = sh.uAkhir;
+    final ta = sh.tAwal, tb = sh.tAkhir;
+
     double? p1, p4, u1, u2, u3, u4;
 
-    if (tm1 != null) {
-      p1 = jdBase + ((t0 + t - tm1) / 24) - dt / 86400;
-      p4 = jdBase + ((t0 + t + tm1) / 24) - dt / 86400;
+    if (pa != null && pb != null) {
+      p1 = jdBase + ((t0 + t - pa) / 24) - dt / 86400;
+      p4 = jdBase + ((t0 + t + pb) / 24) - dt / 86400;
+    }
+    if (ua != null && ub != null && hasUmbral) {
+      u1 = jdBase + ((t0 + t - ua) / 24) - dt / 86400;
+      u4 = jdBase + ((t0 + t + ub) / 24) - dt / 86400;
+    }
+    if (ta != null && tb != null && hasTotal) {
+      u2 = jdBase + ((t0 + t - ta) / 24) - dt / 86400;
+      u3 = jdBase + ((t0 + t + tb) / 24) - dt / 86400;
     }
 
-    if (tm2 != null) {
-      u1 = jdBase + ((t0 + t - tm2) / 24) - dt / 86400;
-      u4 = jdBase + ((t0 + t + tm2) / 24) - dt / 86400;
-    }
-
-    if (tm3 != null) {
-      u2 = jdBase + ((t0 + t - tm3) / 24) - dt / 86400;
-      u3 = jdBase + ((t0 + t + tm3) / 24) - dt / 86400;
-    }
-
-    // =====================================
-    // DURASI
-    // =====================================
-
-    final durP = tm1 != null ? 2 * tm1 : null;
-    final durU = tm2 != null ? 2 * tm2 : null;
-    final durT = tm3 != null ? 2 * tm3 : null;
+    final durP = (pa != null && pb != null) ? pa + pb : null;
+    final durU = (ua != null && ub != null && hasUmbral) ? ua + ub : null;
+    final durT = (ta != null && tb != null && hasTotal) ? ta + tb : null;
 
     // =====================================
     // MAGNITUDE
@@ -643,15 +656,15 @@ class LunarEclipseService {
     EclipseEphemerisBody? moonData;
 
     if (mx.isFinite) {
-      final raS = safe(sn.sunGeocentricRightAscension(mx, 0));
-      final dcS = safe(sn.sunGeocentricDeclination(mx, 0));
-      final sdS = safe(sn.sunGeocentricSemidiameter(mx, 0));
-      final hpS = safe(sn.sunEquatorialHorizontalParallax(mx, 0));
+      final raS = safe(sn.sunGeocentricRightAscension(mx, dt));
+      final dcS = safe(sn.sunGeocentricDeclination(mx, dt));
+      final sdS = safe(sn.sunGeocentricSemidiameter(mx, dt));
+      final hpS = safe(sn.sunEquatorialHorizontalParallax(mx, dt));
 
-      final raM = safe(mo.moonGeocentricRightAscension(mx, 0));
-      final dcM = safe(mo.moonGeocentricDeclination(mx, 0));
-      final sdM = safe(mo.moonGeocentricSemidiameter(mx, 0));
-      final hpM = safe(mo.moonEquatorialHorizontalParallax(mx, 0));
+      final raM = safe(mo.moonGeocentricRightAscension(mx, dt));
+      final dcM = safe(mo.moonGeocentricDeclination(mx, dt));
+      final sdM = safe(mo.moonGeocentricSemidiameter(mx, dt));
+      final hpM = safe(mo.moonEquatorialHorizontalParallax(mx, dt));
 
       sunData = EclipseEphemerisBody(
         ra: raS != null ? raS / 15.0 : null, // konversi ke jam
@@ -705,12 +718,13 @@ class LunarEclipseService {
   List<LunarEclipseGlobalSummary> lunarEclipseGlobalRangeHijri({
     required int tahunAwalH,
     required int tahunAkhirH,
+    ShadowRule rule = ShadowRule.heraldSinnott,
   }) {
     final List<LunarEclipseGlobalSummary> hasil = [];
 
     for (int thn = tahunAwalH; thn <= tahunAkhirH; thn++) {
       for (int bln = 1; bln <= 12; bln++) {
-        final eclipse = lunarEclipseGlobal(blnH: bln, thnH: thn);
+        final eclipse = lunarEclipseGlobal(blnH: bln, thnH: thn, rule: rule);
 
         if (eclipse == null || eclipse.isValid != true) continue;
 
@@ -756,6 +770,7 @@ class LunarEclipseService {
     required double temp,
     required double tmZn,
     required TimeScale timeScale,
+    ShadowRule rule = ShadowRule.heraldSinnott,
   }) {
     final List<LunarEclipseLocalSummary> hasil = [];
 
@@ -770,6 +785,7 @@ class LunarEclipseService {
           pres: pres,
           temp: temp,
           tmZn: tmZn,
+          rule: rule,
         );
 
         if (eclipse == null || eclipse.ada != true) continue;

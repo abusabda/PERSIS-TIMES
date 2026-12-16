@@ -37,7 +37,7 @@ class SolarEclipseService {
         (((jdeSolarEclipse2 + 0.5) - (jdeSolarEclipse2 + 0.5).floor()) * 24)
             .roundToDouble();
 
-    final deltaT = dynamicalTime.deltaT(jdeSolarEclipse2);
+    final dt = dynamicalTime.deltaT(jdeSolarEclipse2);
 
     // === SUN ===
     final arSm2 = sn.sunGeocentricRightAscension(jdeSolarEclipse2 - 2 / 24, 0);
@@ -289,7 +289,7 @@ class SolarEclipseService {
 
     return SolarBesselianResult(
       jde: jdeSolarEclipse2,
-      deltaT: deltaT,
+      deltaT: dt,
       t0: t0,
 
       x: [
@@ -398,7 +398,7 @@ class SolarEclipseService {
     final l2 = bessel.l2!;
     final tanf1 = bessel.tanf1!;
     final tanf2 = bessel.tanf2!;
-    final deltaT = bessel.deltaT!;
+    final dt = bessel.deltaT!;
     final t0 = bessel.t0!;
     final jde2 = bessel.jde!;
 
@@ -460,7 +460,7 @@ class SolarEclipseService {
           3 * y[3] * tMx * tMx +
           4 * y[4] * tMx * tMx * tMx;
 
-      hMx = mf.rad(muMx + gLon - 0.00417807 * deltaT);
+      hMx = mf.rad(muMx + gLon - 0.00417807 * dt);
 
       pMx = C * math.sin(hMx);
       qMx =
@@ -484,7 +484,7 @@ class SolarEclipseService {
     }
 
     // ===================== Waktu maksimum gerhana =====================
-    aaMx = t0 + tMx - deltaT / 3600.0;
+    aaMx = t0 + tMx - dt / 3600.0;
     final jdSolarMx = mf.floor(jde2 + 0.5) - 0.5 + (aaMx / 24.0);
 
     // ===================== Magnitude & Obskurasi =====================
@@ -673,7 +673,7 @@ class SolarEclipseService {
           3 * y[3] * tU1 * tU1 +
           4 * y[4] * tU1 * tU1 * tU1;
 
-      hU1 = mf.rad(muU1 + gLon - 0.00417807 * deltaT);
+      hU1 = mf.rad(muU1 + gLon - 0.00417807 * dt);
       pU1 = c * math.sin(hU1);
       qU1 =
           s * math.cos(mf.rad(dU1)) - c * math.cos(hU1) * math.sin(mf.rad(dU1));
@@ -700,7 +700,7 @@ class SolarEclipseService {
       tU1 += ppU1;
     }
 
-    aaU1 = tU1 + ppU1 - deltaT / 3600.0;
+    aaU1 = tU1 + ppU1 - dt / 3600.0;
     //jdSolarU1 = jde2.floorToDouble() + 0.5 + ((t0 + aaU1) / 24.0);
     jdSolarU1 = (jde2 + 0.5).floorToDouble() - 0.5 + ((t0 + aaU1) / 24.0);
 
@@ -797,7 +797,7 @@ class SolarEclipseService {
           3 * y[3] * tU4 * tU4 +
           4 * y[4] * tU4 * tU4 * tU4;
 
-      hU4 = mf.rad(muU4 + gLon - 0.00417807 * deltaT);
+      hU4 = mf.rad(muU4 + gLon - 0.00417807 * dt);
       pU4 = c * math.sin(hU4);
       qU4 =
           s * math.cos(mf.rad(dU4)) - c * math.cos(hU4) * math.sin(mf.rad(dU4));
@@ -824,7 +824,7 @@ class SolarEclipseService {
       tU4 += ppU4;
     }
 
-    aaU4 = tU4 + ppU4 - deltaT / 3600.0;
+    aaU4 = tU4 + ppU4 - dt / 3600.0;
     jdSolarU4 = (jde2 + 0.5).floorToDouble() - 0.5 + ((t0 + aaU4) / 24.0);
 
     double durG = (jdSolarU4 - jdSolarU1) * 24.0;
@@ -929,15 +929,15 @@ class SolarEclipseService {
     );
 
     // ================== Data matahari saat maximum=====================
-    double raS = sn.sunGeocentricRightAscension(jdSolarMx, 0);
-    double dcS = sn.sunGeocentricDeclination(jdSolarMx, 0);
-    double sdS = sn.sunGeocentricSemidiameter(jdSolarMx, 0);
-    double hpS = sn.sunEquatorialHorizontalParallax(jdSolarMx, 0);
+    double raS = sn.sunGeocentricRightAscension(jdSolarMx, dt);
+    double dcS = sn.sunGeocentricDeclination(jdSolarMx, dt);
+    double sdS = sn.sunGeocentricSemidiameter(jdSolarMx, dt);
+    double hpS = sn.sunEquatorialHorizontalParallax(jdSolarMx, dt);
 
     // ================== Data bulan saat maximum=====================
-    double raM = mo.moonGeocentricRightAscension(jdSolarMx, 0);
-    double dcM = mo.moonGeocentricDeclination(jdSolarMx, 0);
-    double sdM = mo.moonGeocentricSemidiameter(jdSolarMx, 0);
+    double raM = mo.moonGeocentricRightAscension(jdSolarMx, dt);
+    double dcM = mo.moonGeocentricDeclination(jdSolarMx, dt);
+    double sdM = mo.moonGeocentricSemidiameter(jdSolarMx, dt);
     double hpM = mo.moonEquatorialHorizontalParallax(jdSolarMx, 0);
 
     // Hitung deltaT dalam hari untuk konversi TD -> UT
@@ -1271,15 +1271,15 @@ class SolarEclipseService {
     //Data MATAHARI DAN BULAN SAAT PUNCAK GERHANA
     //(ra: raS / 15, dec: dcS, sd: sdS, hp: hpS),
 
-    final raS = sn.sunGeocentricRightAscension(jdSolarEclipseMxTD, 0);
-    final dcS = sn.sunGeocentricDeclination(jdSolarEclipseMxTD, 0);
-    final sdS = sn.sunGeocentricSemidiameter(jdSolarEclipseMxTD, 0);
-    final hpS = sn.sunEquatorialHorizontalParallax(jdSolarEclipseMxTD, 0);
+    final raS = sn.sunGeocentricRightAscension(jdSolarEclipseMxTD, dt);
+    final dcS = sn.sunGeocentricDeclination(jdSolarEclipseMxTD, dt);
+    final sdS = sn.sunGeocentricSemidiameter(jdSolarEclipseMxTD, dt);
+    final hpS = sn.sunEquatorialHorizontalParallax(jdSolarEclipseMxTD, dt);
 
-    final raM = mo.moonGeocentricRightAscension(jdSolarEclipseMxTD, 0);
-    final dcM = mo.moonGeocentricDeclination(jdSolarEclipseMxTD, 0);
-    final sdM = mo.moonGeocentricSemidiameter(jdSolarEclipseMxTD, 0);
-    final hpM = mo.moonEquatorialHorizontalParallax(jdSolarEclipseMxTD, 0);
+    final raM = mo.moonGeocentricRightAscension(jdSolarEclipseMxTD, dt);
+    final dcM = mo.moonGeocentricDeclination(jdSolarEclipseMxTD, dt);
+    final sdM = mo.moonGeocentricSemidiameter(jdSolarEclipseMxTD, dt);
+    final hpM = mo.moonEquatorialHorizontalParallax(jdSolarEclipseMxTD, dt);
 
     final bool central = msMx < 0.9972;
 
