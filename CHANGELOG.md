@@ -1,3 +1,6 @@
+## 1.0.50
+- Perbaikan default pilihan gerhana bulan
+
 ## 1.0.49
 - Menambahkan lisensi MIT.
 - Memperbaiki perhitungan puncak gerhana Matahari global (ρ₀, l1, l2).

@@ -255,7 +255,7 @@ class LunarEclipseService {
     required double pres,
     required double temp,
     required double tmZn,
-    ShadowRule rule = ShadowRule.heraldSinnott,
+    ShadowRule rule = ShadowRule.danjon,
   }) {
     final bessel = lBesselian(blnH, thnH);
     if (bessel == null || !bessel.isValid) return null;
@@ -512,7 +512,7 @@ class LunarEclipseService {
   LunarEclipseGlobalResult? lunarEclipseGlobal({
     required int blnH,
     required int thnH,
-    ShadowRule rule = ShadowRule.heraldSinnott,
+    ShadowRule rule = ShadowRule.danjon,
   }) {
     final bessel = lBesselian(blnH, thnH);
     if (bessel == null || !bessel.isValid) return null;
@@ -718,7 +718,7 @@ class LunarEclipseService {
   List<LunarEclipseGlobalSummary> lunarEclipseGlobalRangeHijri({
     required int tahunAwalH,
     required int tahunAkhirH,
-    ShadowRule rule = ShadowRule.heraldSinnott,
+    ShadowRule rule = ShadowRule.danjon,
   }) {
     final List<LunarEclipseGlobalSummary> hasil = [];
 
@@ -770,7 +770,7 @@ class LunarEclipseService {
     required double temp,
     required double tmZn,
     required TimeScale timeScale,
-    ShadowRule rule = ShadowRule.heraldSinnott,
+    ShadowRule rule = ShadowRule.danjon,
   }) {
     final List<LunarEclipseLocalSummary> hasil = [];
 

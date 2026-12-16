@@ -1,5 +1,4 @@
 import 'package:persis_times/persis_times.dart';
-import 'package:persis_times/src/core/astronomy/shadow_rule.dart';
 
 // import '../model/solar_eclipse/solar_eclipse_local_result.dart';
 // import '../model/solar_eclipse/solar_eclipse_global_result.dart';

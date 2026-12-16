@@ -8,6 +8,7 @@ export 'src/core/astronomy/sun_function.dart';
 export 'src/core/astronomy/moon_function.dart';
 export 'src/core/astronomy/sun_function_meeus.dart';
 export 'src/core/astronomy/moon_function_meeus.dart';
+export 'src/core/astronomy/shadow_rule.dart';
 
 // Math
 export 'src/core/math/math_utils.dart';
